@@ -51,12 +51,12 @@ io.on('connection', (socket: Socket) => {
   // Join user to their personal room
   socket.on('register_user', (userId: string) => {
     socket.join(`user:${userId}`);
-    
+
     if (!userSockets.has(userId)) {
       userSockets.set(userId, []);
     }
     userSockets.get(userId)?.push(socket.id);
-    
+
     console.log(`👤 User ${userId} registered with socket ${socket.id}`);
   });
 
@@ -100,7 +100,7 @@ io.on('connection', (socket: Socket) => {
   // Disconnect
   socket.on('disconnect', () => {
     console.log('❌ Socket disconnected:', socket.id);
-    
+
     // Remove from userSockets
     for (const [userId, sockets] of userSockets.entries()) {
       const index = sockets.indexOf(socket.id);
@@ -124,7 +124,7 @@ app.use(errorHandler);
 
 const PORT = config.port;
 
-httpServer.listen(PORT, () => {
+httpServer.listen(PORT, '0.0.0.0', () => {
   console.log('\n🚀 Segora API Server');
   console.log(`📍 Port: ${PORT}`);
   console.log(`📍 Environment: ${config.env}`);
