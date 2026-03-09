@@ -1,0 +1,85 @@
+version: "2"
+type: backend
+tech_stack:
+  - Node.js
+  - TypeScript
+  - Express
+  - Prisma ORM
+  - MySQL
+  - Socket.io
+routes:
+  - path: /api/auth/register
+    file: src/routes/auth.ts
+    auth_required: false
+    description: User registration
+  - path: /api/auth/login
+    file: src/routes/auth.ts
+    auth_required: false
+    description: User login
+  - path: /api/users/me
+    file: src/routes/user.ts
+    auth_required: true
+    description: Get current user profile
+  - path: /api/posts
+    file: src/routes/post.ts
+    auth_required: false
+    description: Get all posts
+  - path: /api/posts/:id
+    file: src/routes/post.ts
+    auth_required: false
+    description: Get post detail
+  - path: /api/transactions
+    file: src/routes/transaction.ts
+    auth_required: true
+    description: Create transaction
+  - path: /api/chat/rooms
+    file: src/routes/chat.ts
+    auth_required: true
+    description: Get chat rooms
+features:
+  - name: Authentication
+    description: User registration and login with JWT
+    files:
+      - src/routes/auth.ts
+      - src/middleware/auth.ts
+    entry_route: /api/auth
+    api_calls:
+      - method: POST
+        endpoint: /api/auth/register
+      - method: POST
+        endpoint: /api/auth/login
+    auth_required: false
+  - name: Posts Management
+    description: Create, read, update, delete posts
+    files:
+      - src/routes/post.ts
+    entry_route: /api/posts
+    api_calls:
+      - method: GET
+        endpoint: /api/posts
+      - method: POST
+        endpoint: /api/posts
+    auth_required: true
+  - name: Chat System
+    description: Realtime messaging using Socket.io and REST
+    files:
+      - src/routes/chat.ts
+    entry_route: /api/chat/rooms
+    api_calls:
+      - method: POST
+        endpoint: /api/chat/create
+      - method: GET
+        endpoint: /api/chat/rooms
+    auth_required: true
+  - name: Transaction System
+    description: Managing orders with status flow
+    files:
+      - src/routes/transaction.ts
+    entry_route: /api/transactions
+    api_calls:
+      - method: POST
+        endpoint: /api/transactions
+      - method: PATCH
+        endpoint: /api/transactions/:id/status
+    auth_required: true
+known_limitations: []

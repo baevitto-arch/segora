@@ -1,0 +1,14 @@
+[phases.setup]
+nixPkgs = ["nodejs-18_x", "postgresql"]
+
+[phases.install]
+cmds = ["npm install"]
+
+[phases.build]
+cmds = [
+  "cd backend && npx prisma generate",
+  "cd backend && npx prisma migrate deploy"
+]
+
+[start]
+cmd = "cd backend && npm run start"

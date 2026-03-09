@@ -1,0 +1,520 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ============================================
+// USER & AUTH
+// ============================================
+
+model User {
+  id                String    @id @default(uuid())
+  email             String    @unique
+  password          String
+  fullName          String
+  phone             String?
+  avatar            String?
+  bio               String?
+  campusId          String
+  campus            Campus    @relation(fields: [campusId], references: [id])
+  isVerified        Boolean   @default(false)
+  verifiedBadge     String?   // "student", "alumni", "staff"
+  isAdmin           Boolean   @default(false)
+  rating            Float     @default(0)
+  totalReviews      Int       @default(0)
+  totalSales        Int       @default(0)
+  isActive          Boolean   @default(true)
+  lastActive        DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  // Relations
+  posts             Post[]
+  comments          Comment[]
+  likes             Like[]
+  savedPosts        SavedPost[]
+  reportsMade       Report[]  @relation("ReporterReports")
+  campusAdmin       CampusAdmin?
+  buyerTransactions Transaction[] @relation("BuyerTransactions")
+  sellerTransactions Transaction[] @relation("SellerTransactions")
+  chatRoomParticipants ChatRoomParticipant[]
+  messages          Message[]
+  notifications     Notification[]
+  flashSaleParticipations FlashSaleParticipation[]
+  reviewsReceived   Review[] @relation("ReceivedReviews")
+  reviewsGiven      Review[] @relation("GivenReviews")
+
+  @@index([email])
+  @@index([campusId])
+}
+
+// ============================================
+// CAMPUS (KAMPUS)
+// ============================================
+
+model Campus {
+  id          String   @id @default(uuid())
+  name        String
+  type        CampusType
+  city        String
+  province    String
+  logo        String?
+  website     String?
+  description String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  users         User[]
+  posts         Post[]
+  campusAdmins  CampusAdmin[]
+
+  @@index([type])
+  @@index([province])
+  @@unique([name, city])
+}
+
+enum CampusType {
+  PTN         // Perguruan Tinggi Negeri
+  PTS         // Perguruan Tinggi Swasta
+  KEDINASAN   // Kampus Kedinasan
+  POLITEKNIK  // Politeknik
+  AKADEMI     // Akademi
+  SEKOLAH_TINGGI
+}
+
+// ============================================
+// CAMPUS ADMIN (untuk manage kampus)
+// ============================================
+
+model CampusAdmin {
+  id        String   @id @default(uuid())
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id])
+  campusId  String
+  campus    Campus   @relation(fields: [campusId], references: [id])
+  role      AdminRole @default(MODERATOR)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, campusId])
+}
+
+enum AdminRole {
+  SUPER_ADMIN
+  CAMPUS_ADMIN
+  MODERATOR
+}
+
+// ============================================
+// POST (JUAL & CARI)
+// ============================================
+
+model Post {
+  id          String     @id @default(uuid())
+  userId      String
+  user        User       @relation(fields: [userId], references: [id])
+  campusId    String
+  campus      Campus     @relation(fields: [campusId], references: [id])
+  type        PostType
+  title       String
+  description String
+  category    String
+  price       Decimal?
+  originalPrice Decimal?
+  condition   Condition?
+  images      String[]
+  location    String?
+  isNegotiable Boolean  @default(false)
+  isFeatured   Boolean  @default(false)
+  views       Int       @default(0)
+  status      PostStatus @default(ACTIVE)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  // Relations
+  comments      Comment[]
+  likes         Like[]
+  savedBy       SavedPost[]
+  reports       Report[]
+  flashSale     FlashSale?
+  transactions  Transaction[]
+  chatRooms     ChatRoom[]
+
+  @@index([userId])
+  @@index([campusId])
+  @@index([type])
+  @@index([category])
+  @@index([status])
+  @@index([createdAt])
+}
+
+enum PostType {
+  JUAL      // Menjual
+  CARI      // Mencari
+}
+
+enum PostStatus {
+  ACTIVE
+  SOLD
+  INACTIVE
+  REPORTED
+  DELETED
+}
+
+enum Condition {
+  BARU
+  BEKAS_LAYAK
+  BEKAS_RUSAK
+}
+
+// ============================================
+// INTERACTIONS (Like, Comment, Save, Report)
+// ============================================
+
+model Comment {
+  id        String   @id @default(uuid())
+  postId    String
+  post      Post     @relation(fields: [postId], references: [id])
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  content   String
+  parentId  String?
+  parent    Comment? @relation("CommentReplies", fields: [parentId], references: [id])
+  replies   Comment[] @relation("CommentReplies")
+  likes     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([postId])
+  @@index([userId])
+}
+
+model Like {
+  id        String   @id @default(uuid())
+  postId    String
+  post      Post     @relation(fields: [postId], references: [id])
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+
+  @@unique([postId, userId])
+  @@index([postId])
+  @@index([userId])
+}
+
+model SavedPost {
+  id        String   @id @default(uuid())
+  postId    String
+  post      Post     @relation(fields: [postId], references: [id])
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+
+  @@unique([postId, userId])
+  @@index([userId])
+}
+
+model Report {
+  id          String      @id @default(uuid())
+  postId      String?
+  post        Post?       @relation(fields: [postId], references: [id])
+  reporterId  String
+  reporter    User        @relation("ReporterReports", fields: [reporterId], references: [id])
+  reason      ReportReason
+  description String?
+  status      ReportStatus @default(PENDING)
+  resolvedBy  String?
+  resolvedAt  DateTime?
+  createdAt   DateTime    @default(now())
+
+  @@index([postId])
+  @@index([reporterId])
+  @@index([status])
+}
+
+enum ReportReason {
+  SPAM
+  FRAUD
+  INAPPROPRIATE
+  DUPLICATE
+  WRONG_CATEGORY
+  OTHER
+}
+
+enum ReportStatus {
+  PENDING
+  REVIEWED
+  RESOLVED
+  REJECTED
+}
+
+// ============================================
+// ADMIN & MODERATION
+// ============================================
+
+model AdminActivityLog {
+  id          String   @id @default(uuid())
+  adminId     String
+  action      AdminAction
+  targetType  String
+  targetId    String
+  details     Json?
+  ipAddress   String?
+  createdAt   DateTime @default(now())
+
+  @@index([adminId])
+  @@index([action])
+  @@index([createdAt])
+}
+
+enum AdminAction {
+  USER_BAN
+  USER_UNBAN
+  USER_VERIFY
+  USER_DELETE
+  POST_DELETE
+  POST_APPROVE
+  REPORT_RESOLVE
+  REPORT_REJECT
+  FLASH_SALE_DELETE
+  SYSTEM_CONFIG
+}
+
+// Update Report model to track resolver
+// (resolvedBy field already exists)
+
+// ============================================
+// FLASH SALE
+// ============================================
+
+model FlashSale {
+  id          String   @id @default(uuid())
+  postId      String   @unique
+  post        Post     @relation(fields: [postId], references: [id])
+  discountPercent Decimal
+  startTime   DateTime
+  endTime     DateTime
+  maxQuantity Int
+  soldQuantity Int     @default(0)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  participations FlashSaleParticipation[]
+}
+
+model FlashSaleParticipation {
+  id            String    @id @default(uuid())
+  flashSaleId   String
+  flashSale     FlashSale @relation(fields: [flashSaleId], references: [id])
+  userId        String
+  user          User      @relation(fields: [userId], references: [id])
+  quantity      Int
+  totalPrice    Decimal
+  status        FlashSaleStatus @default(PENDING)
+  createdAt     DateTime  @default(now())
+
+  @@unique([flashSaleId, userId])
+}
+
+enum FlashSaleStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+}
+
+// ============================================
+// CHAT SYSTEM
+// ============================================
+
+model ChatRoom {
+  id          String       @id @default(uuid())
+  name        String?
+  type        ChatRoomType @default(DIRECT)
+  isGroup     Boolean      @default(false)
+  avatar      String?
+  lastMessage String?
+  lastMessageAt DateTime?
+  postId      String?      // link to the related post (context card)
+  post        Post?        @relation(fields: [postId], references: [id])
+  isArchived  Boolean      @default(false)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  participants ChatRoomParticipant[]
+  messages     Message[]
+}
+
+enum ChatRoomType {
+  DIRECT
+  GROUP
+  TRANSACTION
+}
+
+model ChatRoomParticipant {
+  id         String    @id @default(uuid())
+  roomId     String
+  room       ChatRoom  @relation(fields: [roomId], references: [id])
+  userId     String
+  user       User      @relation(fields: [userId], references: [id])
+  role       String    @default("MEMBER")
+  lastReadAt DateTime?
+  isMuted    Boolean   @default(false)
+  joinedAt   DateTime  @default(now())
+
+  @@unique([roomId, userId])
+}
+
+model Message {
+  id          String      @id @default(uuid())
+  roomId      String
+  room        ChatRoom    @relation(fields: [roomId], references: [id])
+  senderId    String
+  sender      User        @relation(fields: [senderId], references: [id])
+  content     String
+  type        MessageType @default(TEXT)
+  mediaUrl    String?
+  mediaType   String?
+  isEdited    Boolean     @default(false)
+  isDeleted   Boolean     @default(false)
+  readBy      String[]
+  replyToId   String?     // reply feature
+  isPinned    Boolean     @default(false)
+  pinnedAt    DateTime?
+  pinnedBy    String?     // userId who pinned
+  createdAt   DateTime    @default(now())
+
+  @@index([roomId])
+  @@index([senderId])
+  @@index([createdAt])
+  @@index([isPinned])
+}
+
+enum MessageType {
+  TEXT
+  IMAGE
+  VIDEO
+  AUDIO
+  FILE
+  LOCATION
+}
+
+// ============================================
+// TRANSACTIONS
+// ============================================
+
+model Transaction {
+  id            String         @id @default(uuid())
+  buyerId       String
+  buyer         User           @relation("BuyerTransactions", fields: [buyerId], references: [id])
+  sellerId      String
+  seller        User           @relation("SellerTransactions", fields: [sellerId], references: [id])
+  postId        String
+  post          Post           @relation(fields: [postId], references: [id])
+  price         Decimal
+  quantity      Int            @default(1)
+  totalPrice    Decimal
+  status        TransactionStatus @default(PENDING)
+  paymentMethod String?
+  shippingAddress String?
+  trackingNumber String?
+  notes         String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  review        Review?
+
+  @@index([buyerId])
+  @@index([sellerId])
+  @@index([status])
+}
+
+enum TransactionStatus {
+  PENDING
+  CONFIRMED
+  PAID
+  SHIPPED
+  DELIVERED
+  COMPLETED
+  CANCELLED
+  REFUNDED
+}
+
+// ============================================
+// REVIEWS & RATINGS
+// ============================================
+
+model Review {
+  id          String   @id @default(uuid())
+  transactionId String  @unique
+  transaction Transaction @relation(fields: [transactionId], references: [id])
+  reviewerId  String
+  reviewer    User      @relation("GivenReviews", fields: [reviewerId], references: [id])
+  reviewedId  String
+  reviewed    User      @relation("ReceivedReviews", fields: [reviewedId], references: [id])
+  rating      Int
+  comment     String?
+  isVerified  Boolean   @default(true)
+  helpful     Int       @default(0)
+  createdAt   DateTime  @default(now())
+
+  @@index([reviewedId])
+  @@index([rating])
+}
+
+// ============================================
+// NOTIFICATIONS
+// ============================================
+
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  type      NotificationType
+  title     String
+  message   String
+  data      Json?
+  isRead    Boolean  @default(false)
+  readAt    DateTime?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([isRead])
+  @@index([createdAt])
+}
+
+enum NotificationType {
+  NEW_COMMENT
+  NEW_LIKE
+  NEW_MESSAGE
+  POST_SOLD
+  FLASH_SALE_START
+  FLASH_SALE_END
+  TRANSACTION_UPDATE
+  SYSTEM
+}
+
+// ============================================
+// TRENDING & SEARCH
+// ============================================
+
+model TrendingSearch {
+  id        String   @id @default(uuid())
+  term      String
+  campusId  String?
+  count     Int      @default(1)
+  category  String?
+  lastSearched DateTime @default(now())
+
+  @@unique([term, campusId, category])
+  @@index([campusId])
+  @@index([count])
+}
