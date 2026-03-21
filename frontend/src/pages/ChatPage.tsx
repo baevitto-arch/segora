@@ -106,7 +106,7 @@ function PostContextCard({ post, isCollapsed, onToggle }: {
         className="w-full bg-indigo-50 dark:bg-indigo-950 border-b border-indigo-100 dark:border-indigo-900 px-4 py-2 flex items-center gap-2 text-sm text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900 transition-colors"
       >
         {post.images?.[0] && (
-          <img src={post.images[0]} className="w-6 h-6 rounded object-cover" alt="" />
+          <img src={post.images[0]} className="w-6 h-6 rounded object-cover" alt="" loading="lazy" decoding="async" />
         )}
         <span className="font-medium truncate flex-1 text-left">{post.title}</span>
         <ChevronDown className="w-4 h-4 shrink-0" />
@@ -127,7 +127,7 @@ function PostContextCard({ post, isCollapsed, onToggle }: {
         {/* Product thumbnail */}
         <div className="w-14 h-14 rounded-lg overflow-hidden bg-gray-200 dark:bg-gray-700 shrink-0">
           {post.images?.[0] ? (
-            <img src={post.images[0]} alt={post.title} className="w-full h-full object-cover" />
+            <img src={post.images[0]} alt={post.title} className="w-full h-full object-cover" loading="lazy" decoding="async" />
           ) : (
             <div className="w-full h-full flex items-center justify-center">
               <MessageCircle className="w-6 h-6 text-gray-400" />
@@ -165,7 +165,7 @@ function PostContextCard({ post, isCollapsed, onToggle }: {
             <div className="flex items-center gap-1 mt-1">
               <div className="w-4 h-4 rounded-full overflow-hidden bg-gray-200 dark:bg-gray-600">
                 {post.user.avatar ? (
-                  <img src={post.user.avatar} className="w-full h-full object-cover" alt="" />
+                  <img src={post.user.avatar} className="w-full h-full object-cover" alt="" loading="lazy" decoding="async" />
                 ) : (
                   <span className="flex items-center justify-center text-xs">{post.user.fullName?.[0]}</span>
                 )}
@@ -245,7 +245,7 @@ function MessageBubble({
       {!isMine && (
         <div className="w-7 h-7 rounded-full overflow-hidden bg-gray-200 dark:bg-gray-600 shrink-0 self-end">
           {showAvatar && sender?.avatar ? (
-            <img src={sender.avatar} alt="" className="w-full h-full object-cover" />
+            <img src={sender.avatar} alt="" className="w-full h-full object-cover" loading="lazy" decoding="async" />
           ) : showAvatar ? (
             <span className="flex items-center justify-center h-full text-xs font-medium">
               {sender?.fullName?.[0]}
@@ -278,6 +278,8 @@ function MessageBubble({
               <img
                 src={message.mediaUrl}
                 alt="Foto"
+                loading="lazy"
+                decoding="async"
                 className="rounded-lg max-w-full mb-2 cursor-pointer max-h-64 object-cover"
                 onClick={() => window.open(message.mediaUrl, '_blank')}
               />
@@ -655,7 +657,7 @@ export default function ChatPage() {
             <div className="relative">
               <div className="w-10 h-10 rounded-full bg-gray-300 dark:bg-gray-600 flex items-center justify-center overflow-hidden">
                 {otherParticipant?.user.avatar ? (
-                  <img src={otherParticipant.user.avatar} alt="" className="w-full h-full object-cover" />
+                  <img src={otherParticipant.user.avatar} alt="" className="w-full h-full object-cover" loading="lazy" decoding="async" />
                 ) : (
                   <span className="text-lg font-medium">{otherParticipant?.user.fullName?.[0]}</span>
                 )}

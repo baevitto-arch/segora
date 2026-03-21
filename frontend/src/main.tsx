@@ -12,6 +12,8 @@ const queryClient = new QueryClient({
     queries: {
       refetchOnWindowFocus: false,
       retry: 1,
+      staleTime: 5 * 60 * 1000, // Data tidak usang seketika (tahan 5 menit)
+      gcTime: 60 * 60 * 1000, // Simpan data di memori selama 1 jam
     },
   },
 });

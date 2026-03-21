@@ -163,6 +163,8 @@ export default function PostDetailPage() {
                 <img
                   src={post.images[0]}
                   alt={post.title}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover"
                 />
               ) : (
@@ -178,7 +180,7 @@ export default function PostDetailPage() {
                     key={idx}
                     className="aspect-square card bg-gray-200 dark:bg-gray-700 overflow-hidden"
                   >
-                    <img src={img} alt="" className="w-full h-full object-cover" />
+                    <img src={img} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover" />
                   </div>
                 ))}
               </div>
@@ -233,6 +235,8 @@ export default function PostDetailPage() {
                     <img
                       src={post.user.avatar}
                       alt={post.user.fullName}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover"
                     />
                   ) : (
@@ -394,6 +398,8 @@ export default function PostDetailPage() {
                       <img
                         src={comment.user.avatar}
                         alt={comment.user.fullName}
+                        loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover rounded-full"
                       />
                     ) : (

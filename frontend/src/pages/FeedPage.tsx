@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { postApi, campusApi } from '../services';
+import toast from 'react-hot-toast';
+import { postApi, campusApi, userApi } from '../services';
 import { useAuthStore } from '../stores/authStore';
 import { formatRupiah, formatRelativeTime } from '../utils';
-import { Heart, MessageCircle, MapPin, BadgeCheck, Search } from 'lucide-react';
+import { Heart, MessageCircle, MapPin, BadgeCheck, Search, Flame, Loader2 } from 'lucide-react';
 
 interface Post {
   id: string;
@@ -35,7 +36,8 @@ interface Post {
 }
 
 export default function FeedPage() {
-  const { user } = useAuthStore((state: any) => state);
+  const { user, updateUser } = useAuthStore((state: any) => state);
+  const [isUpdatingCampus, setIsUpdatingCampus] = useState(false);
   const [filters, setFilters] = useState({
     type: '',
     category: '',
@@ -52,8 +54,26 @@ export default function FeedPage() {
   const { data: campusesData } = useQuery({
     queryKey: ['campuses'],
     queryFn: () => campusApi.getAll({ limit: 100 }),
-    enabled: !user, // Only fetch if not logged in
+    enabled: !user || user.isAdmin, // Fetch if not logged in OR if admin
   });
+
+  const handleCampusChange = async (campusId: string) => {
+    if (user?.isAdmin) {
+      setIsUpdatingCampus(true);
+      try {
+        const response = await userApi.updateProfile({ campusId });
+        updateUser(response.data);
+        setFilters((prev) => ({ ...prev, campusId }));
+        toast.success(`Berhasil pindah ke ${response.data.campus.name}`);
+      } catch (error: any) {
+        toast.error('Gagal mengganti kampus');
+      } finally {
+        setIsUpdatingCampus(false);
+      }
+    } else {
+      setFilters((prev) => ({ ...prev, campusId }));
+    }
+  };
 
   const posts: Post[] = data?.data || [];
   const meta = data?.meta;
@@ -74,6 +94,16 @@ export default function FeedPage() {
       <div className="bg-white dark:bg-gray-800 shadow-sm sticky top-16 z-40">
         <div className="max-w-7xl mx-auto px-4 py-4">
           <div className="flex flex-col md:flex-row md:items-center gap-4">
+            <div className="flex items-center justify-between md:hidden">
+              <h1 className="text-xl font-bold text-gray-900 dark:text-white">Feed Kampus</h1>
+              <Link
+                to="/trending"
+                className="flex items-center gap-1 text-sm font-medium text-orange-500 bg-orange-50 dark:bg-orange-900/20 px-3 py-1.5 rounded-full"
+              >
+                <Flame className="w-4 h-4" />
+                Trending
+              </Link>
+            </div>
             {/* Search */}
             <div className="flex-1 relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
@@ -125,21 +155,32 @@ export default function FeedPage() {
             </div>
           </div>
 
-          {/* Campus Filter (if not logged in) */}
-          {!user && (
-            <div className="mt-4">
-              <select
-                value={filters.campusId}
-                onChange={(e) => setFilters({ ...filters, campusId: e.target.value })}
-                className="input-field"
-              >
-                <option value="">Semua Kampus</option>
-                {campusesData?.data?.map((campus: any) => (
-                  <option key={campus.id} value={campus.id}>
-                    {campus.name}
-                  </option>
-                ))}
-              </select>
+          {/* Campus Filter (For Guests and Admins) */}
+          {(!user || user.isAdmin) && (
+            <div className="mt-4 flex flex-col gap-2">
+              <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider ml-1">
+                {user?.isAdmin ? '📍 Ganti Lokasi Kampus (Admin)' : '📍 Pilih Filter Kampus'}
+              </label>
+              <div className="relative">
+                <select
+                  value={filters.campusId}
+                  onChange={(e) => handleCampusChange(e.target.value)}
+                  disabled={isUpdatingCampus}
+                  className="input-field appearance-none"
+                >
+                  <option value="">Semua Kampus</option>
+                  {campusesData?.data?.map((campus: any) => (
+                    <option key={campus.id} value={campus.id}>
+                      {campus.name}
+                    </option>
+                  ))}
+                </select>
+                {isUpdatingCampus && (
+                  <div className="absolute right-10 top-1/2 -translate-y-1/2">
+                    <Loader2 className="w-5 h-5 text-primary-600 animate-spin" />
+                  </div>
+                )}
+              </div>
             </div>
           )}
         </div>
@@ -224,6 +265,8 @@ function PostCard({ post }: { post: Post }) {
           <img
             src={post.images[0]}
             alt={post.title}
+            loading="lazy"
+            decoding="async"
             className="w-full h-full object-cover"
           />
         ) : (
@@ -236,8 +279,8 @@ function PostCard({ post }: { post: Post }) {
         <div className="absolute top-2 left-2">
           <span
             className={`px-2 py-1 rounded text-xs font-medium ${post.type === 'JUAL'
-                ? 'bg-green-500 text-white'
-                : 'bg-blue-500 text-white'
+              ? 'bg-green-500 text-white'
+              : 'bg-blue-500 text-white'
               }`}
           >
             {post.type === 'JUAL' ? 'DIJUAL' : 'DICARI'}
@@ -269,7 +312,7 @@ function PostCard({ post }: { post: Post }) {
         <div className="flex items-center gap-2 mb-3">
           <div className="w-6 h-6 rounded-full bg-gray-300 dark:bg-gray-600 flex items-center justify-center overflow-hidden">
             {post.user.avatar ? (
-              <img src={post.user.avatar} alt={post.user.fullName} className="w-full h-full object-cover" />
+              <img src={post.user.avatar} alt={post.user.fullName} loading="lazy" decoding="async" className="w-full h-full object-cover" />
             ) : (
               <span className="text-xs">{post.user.fullName[0]}</span>
             )}

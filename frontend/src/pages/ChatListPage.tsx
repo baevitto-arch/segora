@@ -103,6 +103,8 @@ export default function ChatListPage() {
                           <img
                             src={otherParticipant.user.avatar}
                             alt={otherParticipant.user.fullName}
+                            loading="lazy"
+                            decoding="async"
                             className="w-full h-full object-cover"
                           />
                         ) : (
@@ -134,8 +136,8 @@ export default function ChatListPage() {
                             <SearchIcon className="w-3 h-3 text-blue-500 shrink-0" />
                           )}
                           <span className={`text-xs font-medium truncate ${post.type === 'JUAL'
-                              ? 'text-green-600 dark:text-green-400'
-                              : 'text-blue-600 dark:text-blue-400'
+                            ? 'text-green-600 dark:text-green-400'
+                            : 'text-blue-600 dark:text-blue-400'
                             }`}>
                             {post.title}
                           </span>
