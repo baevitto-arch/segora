@@ -42,7 +42,8 @@ export default function AdminDashboardPage() {
   const { data, isLoading } = useQuery<{ data: DashboardData }>({
     queryKey: ['admin-dashboard'],
     queryFn: async () => {
-      const response = await fetch('/api/admin/dashboard', {
+      const baseUrl = import.meta.env.VITE_API_URL || '';
+      const response = await fetch(`${baseUrl}/admin/dashboard`, {
         headers: {
           'Authorization': `Bearer ${localStorage.getItem('token')}`,
         },
