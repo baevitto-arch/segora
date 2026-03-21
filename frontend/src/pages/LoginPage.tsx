@@ -119,7 +119,7 @@ export default function LoginPage() {
 
           <div className="mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
             <p className="text-xs text-center text-gray-500 dark:text-gray-400">
-              Demo: demo@segora.com / password123
+              Aplikasi yang dibuat dengan segenap cinta oleh Developer untuk Mahasiswa Indonesia
             </p>
           </div>
         </div>
