@@ -46,8 +46,9 @@ function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between h-16">
             <div className="flex items-center gap-8">
-              <Link to="/" className="text-2xl font-bold text-primary-600">
-                Segora
+              <Link to="/" className="flex items-center gap-2">
+                <img src="/logo.png" alt="Segora" className="w-8 h-8 rounded-full" />
+                <span className="text-2xl font-bold text-primary-600">Segora</span>
               </Link>
               <div className="hidden md:flex items-center gap-4">
                 <Link

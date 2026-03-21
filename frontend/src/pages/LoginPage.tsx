@@ -40,7 +40,10 @@ export default function LoginPage() {
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary-50 to-secondary-50 dark:from-gray-900 dark:to-gray-800 px-4">
       <div className="max-w-md w-full">
         <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold text-primary-600 mb-2">Segora</h1>
+          <div className="flex flex-col items-center">
+            <img src="/logo.png" alt="Segora Logo" className="w-24 h-24 mb-4 rounded-2xl shadow-lg" />
+            <h1 className="text-4xl font-bold text-primary-600 mb-2">Segora</h1>
+          </div>
           <p className="text-gray-600 dark:text-gray-300">Segar Campus Marketplace</p>
         </div>
 
