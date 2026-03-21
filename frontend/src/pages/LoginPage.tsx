@@ -44,7 +44,7 @@ export default function LoginPage() {
             <img src="/logo.png" alt="Segora Logo" className="w-24 h-24 mb-4 rounded-2xl shadow-lg" />
             <h1 className="text-4xl font-bold text-primary-600 mb-2">Segora</h1>
           </div>
-          <p className="text-gray-600 dark:text-gray-300">Segar Campus Marketplace</p>
+          <p className="text-gray-600 dark:text-gray-300">Segora Campus Marketplace</p>
         </div>
 
         <div className="card p-8">

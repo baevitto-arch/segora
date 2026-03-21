@@ -42,7 +42,7 @@ export default function RegisterPage() {
 
   const loadCampuses = async () => {
     try {
-      const response = await campusApi.getAll({ limit: 100 });
+      const response = await campusApi.getAll({ limit: 500 });
       setCampuses(response.data);
     } catch (error) {
       console.error('Failed to load campuses:', error);
