@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { ShoppingBag, MessageSquare, Flame, Shield, ChevronRight, Check } from 'lucide-react';
 
 const slides = [
@@ -66,7 +65,6 @@ const STORAGE_KEY = 'segora_onboarding_done';
 export default function OnboardingPage() {
     const [current, setCurrent] = useState(0);
     const [animating, setAnimating] = useState(false);
-    const navigate = useNavigate();
 
     const slide = slides[current];
     const isLast = current === slides.length - 1;
@@ -90,7 +88,7 @@ export default function OnboardingPage() {
 
     const finish = () => {
         localStorage.setItem(STORAGE_KEY, 'true');
-        navigate('/login');
+        window.location.href = '/login';
     };
 
     // Auto-progress dot indicators keyboard nav
@@ -186,8 +184,8 @@ export default function OnboardingPage() {
                             key={i}
                             onClick={() => goTo(i)}
                             className={`rounded-full transition-all duration-300 ${i === current
-                                    ? 'w-8 h-2.5 bg-white'
-                                    : 'w-2.5 h-2.5 bg-white/30 hover:bg-white/50'
+                                ? 'w-8 h-2.5 bg-white'
+                                : 'w-2.5 h-2.5 bg-white/30 hover:bg-white/50'
                                 }`}
                         />
                     ))}
