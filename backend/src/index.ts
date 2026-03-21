@@ -15,10 +15,24 @@ dotenv.config();
 const app = express();
 const httpServer = createServer(app);
 
+const allowedOrigins = [
+  config.frontend.url,
+  'http://localhost',
+  'http://localhost:5173',
+  'http://localhost:5174',
+  'capacitor://localhost'
+];
+
 // Socket.io setup
 const io = new Server(httpServer, {
   cors: {
-    origin: config.frontend.url,
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.includes(origin)) {
+        callback(null, true);
+      } else {
+        callback(new Error('Not allowed by CORS'));
+      }
+    },
     credentials: true,
   },
 });
@@ -30,7 +44,13 @@ const userSockets = new Map<string, string[]>(); // userId -> socketIds
 app.use(helmet());
 app.use(
   cors({
-    origin: config.frontend.url,
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.includes(origin)) {
+        callback(null, true);
+      } else {
+        callback(new Error('Not allowed by CORS'));
+      }
+    },
     credentials: true,
   })
 );
