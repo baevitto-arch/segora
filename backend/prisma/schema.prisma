@@ -96,9 +96,9 @@ enum CampusType {
 model CampusAdmin {
   id        String   @id @default(uuid())
   userId    String   @unique
-  user      User     @relation(fields: [userId], references: [id])
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   campusId  String
-  campus    Campus   @relation(fields: [campusId], references: [id])
+  campus    Campus   @relation(fields: [campusId], references: [id], onDelete: Cascade)
   role      AdminRole @default(MODERATOR)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -119,9 +119,9 @@ enum AdminRole {
 model Post {
   id          String     @id @default(uuid())
   userId      String
-  user        User       @relation(fields: [userId], references: [id])
+  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
   campusId    String
-  campus      Campus     @relation(fields: [campusId], references: [id])
+  campus      Campus     @relation(fields: [campusId], references: [id], onDelete: Cascade)
   type        PostType
   title       String
   description String
@@ -181,12 +181,12 @@ enum Condition {
 model Comment {
   id        String   @id @default(uuid())
   postId    String
-  post      Post     @relation(fields: [postId], references: [id])
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
   userId    String
-  user      User     @relation(fields: [userId], references: [id])
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   content   String
   parentId  String?
-  parent    Comment? @relation("CommentReplies", fields: [parentId], references: [id])
+  parent    Comment? @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
   replies   Comment[] @relation("CommentReplies")
   likes     Int      @default(0)
   createdAt DateTime @default(now())
@@ -199,9 +199,9 @@ model Comment {
 model Like {
   id        String   @id @default(uuid())
   postId    String
-  post      Post     @relation(fields: [postId], references: [id])
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
   userId    String
-  user      User     @relation(fields: [userId], references: [id])
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   createdAt DateTime @default(now())
 
   @@unique([postId, userId])
@@ -212,9 +212,9 @@ model Like {
 model SavedPost {
   id        String   @id @default(uuid())
   postId    String
-  post      Post     @relation(fields: [postId], references: [id])
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
   userId    String
-  user      User     @relation(fields: [userId], references: [id])
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   createdAt DateTime @default(now())
 
   @@unique([postId, userId])
@@ -224,9 +224,9 @@ model SavedPost {
 model Report {
   id          String      @id @default(uuid())
   postId      String?
-  post        Post?       @relation(fields: [postId], references: [id])
+  post        Post?       @relation(fields: [postId], references: [id], onDelete: Cascade)
   reporterId  String
-  reporter    User        @relation("ReporterReports", fields: [reporterId], references: [id])
+  reporter    User        @relation("ReporterReports", fields: [reporterId], references: [id], onDelete: Cascade)
   reason      ReportReason
   description String?
   status      ReportStatus @default(PENDING)
@@ -297,7 +297,7 @@ enum AdminAction {
 model FlashSale {
   id          String   @id @default(uuid())
   postId      String   @unique
-  post        Post     @relation(fields: [postId], references: [id])
+  post        Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
   discountPercent Decimal
   startTime   DateTime
   endTime     DateTime
@@ -313,9 +313,9 @@ model FlashSale {
 model FlashSaleParticipation {
   id            String    @id @default(uuid())
   flashSaleId   String
-  flashSale     FlashSale @relation(fields: [flashSaleId], references: [id])
+  flashSale     FlashSale @relation(fields: [flashSaleId], references: [id], onDelete: Cascade)
   userId        String
-  user          User      @relation(fields: [userId], references: [id])
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   quantity      Int
   totalPrice    Decimal
   status        FlashSaleStatus @default(PENDING)
@@ -344,7 +344,7 @@ model ChatRoom {
   lastMessage String?
   lastMessageAt DateTime?
   postId      String?      // link to the related post (context card)
-  post        Post?        @relation(fields: [postId], references: [id])
+  post        Post?        @relation(fields: [postId], references: [id], onDelete: Cascade)
   isArchived  Boolean      @default(false)
   createdAt   DateTime     @default(now())
   updatedAt   DateTime     @updatedAt
@@ -362,9 +362,9 @@ enum ChatRoomType {
 model ChatRoomParticipant {
   id         String    @id @default(uuid())
   roomId     String
-  room       ChatRoom  @relation(fields: [roomId], references: [id])
+  room       ChatRoom  @relation(fields: [roomId], references: [id], onDelete: Cascade)
   userId     String
-  user       User      @relation(fields: [userId], references: [id])
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   role       String    @default("MEMBER")
   lastReadAt DateTime?
   isMuted    Boolean   @default(false)
@@ -376,9 +376,9 @@ model ChatRoomParticipant {
 model Message {
   id          String      @id @default(uuid())
   roomId      String
-  room        ChatRoom    @relation(fields: [roomId], references: [id])
+  room        ChatRoom    @relation(fields: [roomId], references: [id], onDelete: Cascade)
   senderId    String
-  sender      User        @relation(fields: [senderId], references: [id])
+  sender      User        @relation(fields: [senderId], references: [id], onDelete: Cascade)
   content     String
   type        MessageType @default(TEXT)
   mediaUrl    String?
@@ -414,11 +414,11 @@ enum MessageType {
 model Transaction {
   id            String         @id @default(uuid())
   buyerId       String
-  buyer         User           @relation("BuyerTransactions", fields: [buyerId], references: [id])
+  buyer         User           @relation("BuyerTransactions", fields: [buyerId], references: [id], onDelete: Cascade)
   sellerId      String
-  seller        User           @relation("SellerTransactions", fields: [sellerId], references: [id])
+  seller        User           @relation("SellerTransactions", fields: [sellerId], references: [id], onDelete: Cascade)
   postId        String
-  post          Post           @relation(fields: [postId], references: [id])
+  post          Post           @relation(fields: [postId], references: [id], onDelete: Cascade)
   price         Decimal
   quantity      Int            @default(1)
   totalPrice    Decimal
@@ -455,11 +455,11 @@ enum TransactionStatus {
 model Review {
   id          String   @id @default(uuid())
   transactionId String  @unique
-  transaction Transaction @relation(fields: [transactionId], references: [id])
+  transaction Transaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
   reviewerId  String
-  reviewer    User      @relation("GivenReviews", fields: [reviewerId], references: [id])
+  reviewer    User      @relation("GivenReviews", fields: [reviewerId], references: [id], onDelete: Cascade)
   reviewedId  String
-  reviewed    User      @relation("ReceivedReviews", fields: [reviewedId], references: [id])
+  reviewed    User      @relation("ReceivedReviews", fields: [reviewedId], references: [id], onDelete: Cascade)
   rating      Int
   comment     String?
   isVerified  Boolean   @default(true)
@@ -477,7 +477,7 @@ model Review {
 model Notification {
   id        String   @id @default(uuid())
   userId    String
-  user      User     @relation(fields: [userId], references: [id])
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   type      NotificationType
   title     String
   message   String

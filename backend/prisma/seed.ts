@@ -26,7 +26,7 @@ const campuses = [
   { name: 'Universitas Sam Ratulangi', type: CampusType.PTN, city: 'Manado', province: 'Sulawesi Utara', website: 'https://unsrat.ac.id' },
   { name: 'Universitas Riau', type: CampusType.PTN, city: 'Pekanbaru', province: 'Riau', website: 'https://www.unri.ac.id' },
   { name: 'Universitas Jambi', type: CampusType.PTN, city: 'Jambi', province: 'Jambi', website: 'https://unja.ac.id' },
-  
+
   // PTN - Universitas Negeri
   { name: 'Universitas Negeri Jakarta', type: CampusType.PTN, city: 'Jakarta', province: 'DKI Jakarta', website: 'https://www.unj.ac.id' },
   { name: 'Universitas Negeri Yogyakarta', type: CampusType.PTN, city: 'Yogyakarta', province: 'DI Yogyakarta', website: 'https://www.uny.ac.id' },
@@ -34,20 +34,20 @@ const campuses = [
   { name: 'Universitas Negeri Malang', type: CampusType.PTN, city: 'Malang', province: 'Jawa Timur', website: 'https://www.um.ac.id' },
   { name: 'Universitas Negeri Padang', type: CampusType.PTN, city: 'Padang', province: 'Sumatera Barat', website: 'https://www.unp.ac.id' },
   { name: 'Universitas Negeri Makassar', type: CampusType.PTN, city: 'Makassar', province: 'Sulawesi Selatan', website: 'https://www.unm.ac.id' },
-  
+
   // PTN - UIN/IAIN
   { name: 'UIN Syarif Hidayatullah Jakarta', type: CampusType.PTN, city: 'Tangerang Selatan', province: 'Banten', website: 'https://www.uinjkt.ac.id' },
   { name: 'UIN Sunan Kalijaga Yogyakarta', type: CampusType.PTN, city: 'Yogyakarta', province: 'DI Yogyakarta', website: 'https://uin-suka.ac.id' },
   { name: 'UIN Sunan Ampel Surabaya', type: CampusType.PTN, city: 'Surabaya', province: 'Jawa Timur', website: 'https://www.uinsby.ac.id' },
   { name: 'UIN Bandung', type: CampusType.PTN, city: 'Bandung', province: 'Jawa Barat', website: 'https://uinsgd.ac.id' },
-  
+
   // Politeknik Negeri
   { name: 'Politeknik Negeri Jakarta', type: CampusType.POLITEKNIK, city: 'Depok', province: 'Jawa Barat', website: 'https://www.pnj.ac.id' },
   { name: 'Politeknik Negeri Bandung', type: CampusType.POLITEKNIK, city: 'Bandung', province: 'Jawa Barat', website: 'https://www.polban.ac.id' },
   { name: 'Politeknik Negeri Semarang', type: CampusType.POLITEKNIK, city: 'Semarang', province: 'Jawa Tengah', website: 'https://www.polines.ac.id' },
   { name: 'Politeknik Negeri Malang', type: CampusType.POLITEKNIK, city: 'Malang', province: 'Jawa Timur', website: 'https://www.polinema.ac.id' },
   { name: 'Politeknik Elektronika Negeri Surabaya', type: CampusType.POLITEKNIK, city: 'Surabaya', province: 'Jawa Timur', website: 'https://www.pens.ac.id' },
-  
+
   // Kampus Kedinasan
   { name: 'Sekolah Tinggi Akuntansi Negara (STAN)', type: CampusType.KEDINASAN, city: 'Tangerang Selatan', province: 'Banten', website: 'https://www.stan.ac.id' },
   { name: 'Sekolah Tinggi Ilmu Statistik (STIS)', type: CampusType.KEDINASAN, city: 'Jakarta', province: 'DKI Jakarta', website: 'https://www.stis.ac.id' },
@@ -59,7 +59,7 @@ const campuses = [
   { name: 'Sekolah Tinggi Transportasi Darat (STTD)', type: CampusType.KEDINASAN, city: 'Bekasi', province: 'Jawa Barat', website: 'https://sttd.ac.id' },
   { name: 'Politeknik Transportasi Darat Indonesia (PTDI)', type: CampusType.KEDINASAN, city: 'Tegal', province: 'Jawa Tengah', website: 'https://ptdi.ac.id' },
   { name: 'Sekolah Tinggi Penerbangan Indonesia (STPI)', type: CampusType.KEDINASAN, city: 'Curug', province: 'Banten', website: 'https://stpi-curug.ac.id' },
-  
+
   // PTS Populer
   { name: 'Universitas Telkom', type: CampusType.PTS, city: 'Bandung', province: 'Jawa Barat', website: 'https://www.telkomuniversity.ac.id' },
   { name: 'Universitas Bina Nusantara', type: CampusType.PTS, city: 'Jakarta', province: 'DKI Jakarta', website: 'https://binus.ac.id' },
@@ -113,7 +113,7 @@ async function main() {
   // Seed campuses
   console.log('🏫 Seeding campuses...');
   const createdCampuses = [];
-  
+
   for (const campusData of campuses) {
     const campus = await prisma.campus.upsert({
       where: {
@@ -134,7 +134,7 @@ async function main() {
   // Create a demo user for testing
   console.log('👤 Creating demo user...');
   const hashedPassword = await bcrypt.hash('password123', 10);
-  
+
   const demoUser = await prisma.user.create({
     data: {
       email: 'demo@segora.com',
@@ -142,7 +142,6 @@ async function main() {
       fullName: 'Demo User',
       phone: '081234567890',
       campusId: createdCampuses[0].id, // UI
-      isSeller: true,
       isVerified: true,
       verifiedBadge: 'student',
       bio: 'Mahasiswa UI yang senang jual beli online',
@@ -153,8 +152,8 @@ async function main() {
 
   // Create sample posts
   console.log('📝 Creating sample posts...');
-  
-  const samplePosts = [
+
+  const samplePosts: any[] = [
     {
       type: 'JUAL',
       title: 'Buku Pemrograman Web - Like New',

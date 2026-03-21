@@ -7,6 +7,7 @@
     "seed": "tsx prisma/seed.ts"
   },
   "scripts": {
+    "postinstall": "prisma generate",
     "dev": "tsx watch src/index.ts",
     "build": "tsc",
     "start": "node dist/index.js",
@@ -19,8 +20,8 @@
     "lint": "eslint src --ext .ts"
   },
   "dependencies": {
+    "@insforge/sdk": "^1.2.0",
     "@prisma/client": "^5.22.0",
-    "@supabase/supabase-js": "^2.98.0",
     "bcryptjs": "^2.4.3",
     "cookie-parser": "^1.4.6",
     "cors": "^2.8.5",

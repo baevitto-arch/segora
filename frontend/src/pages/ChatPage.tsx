@@ -138,8 +138,8 @@ function PostContextCard({ post, isCollapsed, onToggle }: {
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-1 flex-wrap">
             <span className={`text-xs px-2 py-0.5 rounded-full font-bold ${post.type === 'JUAL'
-                ? 'bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300'
-                : 'bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300'
+              ? 'bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300'
+              : 'bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300'
               }`}>
               {post.type === 'JUAL' ? '🏷️ Dijual' : '🔍 Dicari'}
             </span>
@@ -269,8 +269,8 @@ function MessageBubble({
         <div className="relative">
           <div
             className={`rounded-2xl px-4 py-2.5 relative ${isMine
-                ? 'bg-gradient-to-br from-indigo-500 to-purple-600 text-white rounded-br-sm'
-                : 'bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm rounded-bl-sm border border-gray-100 dark:border-gray-600'
+              ? 'bg-gradient-to-br from-indigo-500 to-purple-600 text-white rounded-br-sm'
+              : 'bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm rounded-bl-sm border border-gray-100 dark:border-gray-600'
               }`}
           >
             {/* Image */}
@@ -594,19 +594,18 @@ export default function ChatPage() {
   const handleImageUpload = async (file: File) => {
     setUploading(true);
     try {
-      const { createClient } = await import('@supabase/supabase-js');
-      const supabase = createClient(
-        import.meta.env.VITE_SUPABASE_URL,
-        import.meta.env.VITE_SUPABASE_ANON_KEY
-      );
+      const { createClient } = await import('@insforge/sdk');
+      const supabase = createClient({
+        baseUrl: import.meta.env.VITE_SUPABASE_URL,
+        anonKey: import.meta.env.VITE_SUPABASE_ANON_KEY
+      });
       const ext = file.name.split('.').pop();
       const fileName = `chat/${roomId}/${Date.now()}.${ext}`;
       const { data: uploadData, error } = await supabase.storage
         .from('segora-uploads')
-        .upload(fileName, file, { upsert: true });
+        .upload(fileName, file);
       if (error) throw error;
-      const { data: urlData } = supabase.storage.from('segora-uploads').getPublicUrl(uploadData.path);
-      const mediaUrl = urlData.publicUrl;
+      const mediaUrl = supabase.storage.from('segora-uploads').getPublicUrl(fileName);
 
       sendMutation.mutate({
         content: messageText.trim() || mediaUrl,
@@ -854,8 +853,8 @@ export default function ChatPage() {
             <button
               onClick={() => setShowTemplates(v => !v)}
               className={`p-2 rounded-full transition-colors shrink-0 ${showTemplates
-                  ? 'bg-indigo-100 dark:bg-indigo-900 text-indigo-600'
-                  : 'hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-500'
+                ? 'bg-indigo-100 dark:bg-indigo-900 text-indigo-600'
+                : 'hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-500'
                 }`}
               title="Template Pesan"
             >

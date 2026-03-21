@@ -18,17 +18,14 @@ export const uploadImageToSupabase = async (
 
     const { error } = await supabase.storage
         .from(BUCKET)
-        .upload(fileName, file, {
-            contentType: file.type,
-            upsert: false,
-        });
+        .upload(fileName, file);
 
     if (error) {
         throw new Error(`Upload gagal: ${error.message}`);
     }
 
-    const { data } = supabase.storage.from(BUCKET).getPublicUrl(fileName);
-    return data.publicUrl;
+    const publicUrl = supabase.storage.from(BUCKET).getPublicUrl(fileName);
+    return publicUrl;
 };
 
 /**

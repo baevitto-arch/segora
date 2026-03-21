@@ -338,6 +338,19 @@ router.patch('/users/:id/toggle-status', async (req: AuthRequest, res: Response)
       },
     });
 
+    // Notify the user about the ban/unban
+    await prisma.notification.create({
+      data: {
+        userId: id,
+        type: 'SYSTEM',
+        title: isActive ? '🔓 Akun Aktif Kembali' : '🚫 Akun Ditangguhkan',
+        message: isActive
+          ? 'Akun Anda telah diaktifkan kembali oleh admin. Anda dapat menggunakan platform secara normal.'
+          : 'Akun Anda telah ditangguhkan oleh admin karena pelanggaran kebijakan platform. Hubungi support untuk informasi lebih lanjut.',
+        data: { action: isActive ? 'USER_UNBAN' : 'USER_BAN' },
+      },
+    });
+
     sendResponse(res, {
       message: `User ${isActive ? 'unbanned' : 'banned'} successfully`,
       data: updatedUser,
@@ -390,6 +403,19 @@ router.patch('/users/:id/verify', async (req: AuthRequest, res: Response) => {
           isVerified: updatedUser.isVerified,
           verifiedBadge: updatedUser.verifiedBadge,
         },
+      },
+    });
+
+    // Notify the user about their verification status
+    await prisma.notification.create({
+      data: {
+        userId: id,
+        type: 'SYSTEM',
+        title: updatedUser.isVerified ? '✅ Akun Terverifikasi' : '❌ Verifikasi Dicabut',
+        message: updatedUser.isVerified
+          ? `Selamat! Akun Anda telah berhasil diverifikasi oleh admin dengan badge "${updatedUser.verifiedBadge || 'student'}". Centang biru kini muncul di profil Anda.`
+          : 'Status verifikasi akun Anda telah dicabut oleh admin. Hubungi support jika Anda merasa ini adalah kesalahan.',
+        data: { action: 'USER_VERIFY', isVerified: updatedUser.isVerified, verifiedBadge: updatedUser.verifiedBadge },
       },
     });
 
@@ -629,6 +655,27 @@ router.patch('/posts/:id/status', async (req: AuthRequest, res: Response) => {
       },
     });
 
+    // Notify the post owner about the status change
+    const statusMessages: Record<string, { title: string; message: string }> = {
+      ACTIVE: { title: '✅ Post Diaktifkan', message: `Post "${post.title}" Anda telah diaktifkan kembali oleh admin.` },
+      SOLD: { title: '💰 Post Ditandai Terjual', message: `Post "${post.title}" Anda telah ditandai sebagai terjual oleh admin.` },
+      INACTIVE: { title: '⏸️ Post Dinonaktifkan', message: `Post "${post.title}" Anda telah dinonaktifkan oleh admin untuk sementara waktu.` },
+      REPORTED: { title: '⚠️ Post Dilaporkan', message: `Post "${post.title}" Anda sedang dalam peninjauan admin karena adanya laporan dari pengguna lain.` },
+      DELETED: { title: '🗑️ Post Dihapus', message: `Post "${post.title}" Anda telah dihapus oleh admin karena melanggar kebijakan platform.` },
+    };
+    const notifContent = statusMessages[status];
+    if (notifContent) {
+      await prisma.notification.create({
+        data: {
+          userId: post.userId,
+          type: 'SYSTEM',
+          title: notifContent.title,
+          message: notifContent.message,
+          data: { action: 'POST_STATUS_CHANGE', postId: id, newStatus: status },
+        },
+      });
+    }
+
     sendResponse(res, {
       message: 'Post status updated successfully',
       data: updatedPost,
@@ -798,10 +845,43 @@ router.patch('/reports/:id/resolve', async (req: AuthRequest, res: Response) => 
 
     // If resolved and post exists, optionally mark post as reported
     if (status === 'RESOLVED' && report.postId) {
-      await prisma.post.update({
+      const post = await prisma.post.update({
         where: { id: report.postId },
         data: { status: 'REPORTED' },
-      }).catch(() => { }); // Ignore if post doesn't exist
+        select: { userId: true, title: true },
+      }).catch(() => null);
+
+      // Notify the post owner if post exists
+      if (post) {
+        await prisma.notification.create({
+          data: {
+            userId: post.userId,
+            type: 'SYSTEM',
+            title: '⚠️ Laporan Pada Post Anda Ditindaklanjuti',
+            message: `Ada laporan yang diterima pada post "${post.title}" dan telah diverifikasi oleh admin. Post Anda sedang dalam peninjauan.${resolution ? ` Keterangan: ${resolution}` : ''}`,
+            data: { action: 'REPORT_RESOLVED', postId: report.postId },
+          },
+        });
+      }
+    }
+
+    // Also notify the reporter about the outcome
+    const reportWithReporter = await prisma.report.findUnique({
+      where: { id },
+      select: { reporterId: true },
+    });
+    if (reportWithReporter) {
+      await prisma.notification.create({
+        data: {
+          userId: reportWithReporter.reporterId,
+          type: 'SYSTEM',
+          title: status === 'RESOLVED' ? '✅ Laporan Anda Diterima' : '❌ Laporan Anda Ditolak',
+          message: status === 'RESOLVED'
+            ? `Laporan yang Anda kirimkan telah ditinjau dan diterima oleh admin. Terima kasih telah membantu menjaga keamanan platform.`
+            : `Laporan yang Anda kirimkan telah ditinjau dan tidak dapat diproses lebih lanjut.${resolution ? ` Keterangan: ${resolution}` : ''}`,
+          data: { action: 'REPORT_OUTCOME', reportId: id, status },
+        },
+      });
     }
 
     sendResponse(res, {

@@ -16,8 +16,10 @@ import TransactionDetailPage from './pages/TransactionDetailPage';
 import TransactionReviewPage from './pages/TransactionReviewPage';
 import AdminDashboardPage from './pages/AdminDashboardPage';
 import AdminUsersPage from './pages/AdminUsersPage';
+import AdminPostsPage from './pages/AdminPostsPage';
 import AdminReportsPage from './pages/AdminReportsPage';
 import NotFoundPage from './pages/NotFoundPage';
+import OnboardingPage from './pages/OnboardingPage';
 
 import { Home, User, LogOut, PlusCircle, MessageSquare, Bell, Flame, Package, Shield } from 'lucide-react';
 import { useState } from 'react';
@@ -190,6 +192,7 @@ function HomePage() {
           <Route path="/transactions/:id/review" element={<TransactionReviewPage />} />
           <Route path="/admin" element={<AdminDashboardPage />} />
           <Route path="/admin/users" element={<AdminUsersPage />} />
+          <Route path="/admin/posts" element={<AdminPostsPage />} />
           <Route path="/admin/reports" element={<AdminReportsPage />} />
           <Route path="/admin/reports/:id" element={<AdminReportsPage />} />
           <Route path="*" element={<NotFoundPage />} />
@@ -217,16 +220,29 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
 }
 
 function App() {
+  const hasSeenOnboarding = localStorage.getItem('segora_onboarding_done');
+  const { isAuthenticated } = useAuthStore((state: any) => state);
+
   return (
     <Routes>
-      <Route path="/login" element={<LoginPage />} />
+      <Route path="/onboarding" element={<OnboardingPage />} />
+      <Route
+        path="/login"
+        element={
+          !hasSeenOnboarding && !isAuthenticated
+            ? <Navigate to="/onboarding" replace />
+            : <LoginPage />
+        }
+      />
       <Route path="/register" element={<RegisterPage />} />
       <Route
         path="/*"
         element={
-          <ProtectedRoute>
-            <HomePage />
-          </ProtectedRoute>
+          !hasSeenOnboarding && !isAuthenticated
+            ? <Navigate to="/onboarding" replace />
+            : <ProtectedRoute>
+              <HomePage />
+            </ProtectedRoute>
         }
       />
     </Routes>

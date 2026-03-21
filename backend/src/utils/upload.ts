@@ -30,22 +30,20 @@ export const uploadToSupabase = async (
     const fileExt = file.originalname.split('.').pop() || 'jpg';
     const fileName = `${folder}/${uuidv4()}.${fileExt}`;
 
+    const fileBlob = new Blob([file.buffer], { type: file.mimetype });
     const { error } = await supabase.storage
         .from(config.supabase.bucket)
-        .upload(fileName, file.buffer, {
-            contentType: file.mimetype,
-            upsert: false,
-        });
+        .upload(fileName, fileBlob as any);
 
     if (error) {
         throw new Error(`Upload gagal: ${error.message}`);
     }
 
-    const { data: urlData } = supabase.storage
+    const publicUrl = supabase.storage
         .from(config.supabase.bucket)
         .getPublicUrl(fileName);
 
-    return urlData.publicUrl;
+    return publicUrl;
 };
 
 /**
@@ -59,7 +57,7 @@ export const deleteFromSupabase = async (fileUrl: string): Promise<void> => {
         if (idx === -1) return;
 
         const filePath = fileUrl.substring(idx + bucketPath.length);
-        await supabase.storage.from(config.supabase.bucket).remove([filePath]);
+        await supabase.storage.from(config.supabase.bucket).remove(filePath);
     } catch {
         // Gagal hapus file tidak fatal
         console.warn('Warning: gagal menghapus file dari Supabase Storage');
