@@ -26,13 +26,7 @@ const allowedOrigins = [
 // Socket.io setup
 const io = new Server(httpServer, {
   cors: {
-    origin: (origin, callback) => {
-      if (!origin || allowedOrigins.includes(origin)) {
-        callback(null, true);
-      } else {
-        callback(new Error('Not allowed by CORS'));
-      }
-    },
+    origin: true,
     credentials: true,
   },
 });
@@ -44,19 +38,21 @@ const userSockets = new Map<string, string[]>(); // userId -> socketIds
 app.use(helmet());
 app.use(
   cors({
-    origin: (origin, callback) => {
-      if (!origin || allowedOrigins.includes(origin)) {
-        callback(null, true);
-      } else {
-        callback(new Error('Not allowed by CORS'));
-      }
-    },
+    origin: true,
     credentials: true,
   })
 );
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
+
+// Debug Middleware for CORS & Requests
+app.use((req, res, next) => {
+  console.log(`[${new Date().toISOString()}] ${req.method} ${req.url}`);
+  console.log(`Origin: ${req.headers.origin}`);
+  console.log(`User-Agent: ${req.headers['user-agent']}`);
+  next();
+});
 
 // Static files for uploads
 app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
