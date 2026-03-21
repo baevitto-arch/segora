@@ -601,7 +601,7 @@ export default function ChatPage() {
       });
       const ext = file.name.split('.').pop();
       const fileName = `chat/${roomId}/${Date.now()}.${ext}`;
-      const { data: uploadData, error } = await supabase.storage
+      const { error } = await supabase.storage
         .from('segora-uploads')
         .upload(fileName, file);
       if (error) throw error;
